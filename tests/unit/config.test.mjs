@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { findConfig, initConfig, validateConfig } from "../../dist/config.js";
+
+const minimal = { versionSources: [{ file: "package.json", path: "version", primary: true }] };
+test("validates a minimal config", () => assert.equal(validateConfig(minimal).versionSources.length, 1));
+test("applies document defaults", () => assert.equal(validateConfig(minimal).documents.readme, "README.md"));
+test("rejects an empty version source list", () => assert.throws(() => validateConfig({ versionSources: [] }), /at least one/));
+test("rejects unknown top-level fields", () => assert.throws(() => validateConfig({ ...minimal, typo: true }), /unknown field/));
+test("rejects unknown nested fields", () => assert.throws(() => validateConfig({ versionSources: [{ file: "package.json", path: "version", typo: true }] }), /unknown field/));
+test("rejects multiple primary sources", () => assert.throws(() => validateConfig({ versionSources: [{ file: "a.json", path: "version", primary: true }, { file: "b.json", path: "version", primary: true }] }), /only one/));
+test("rejects a non-string file", () => assert.throws(() => validateConfig({ versionSources: [{ file: 7, path: "version" }] }), /expected non-empty string/));
+test("rejects an oversized maxEntryBytes", () => assert.throws(() => validateConfig({ ...minimal, artifacts: [{ file: "a.zip", maxEntryBytes: 50000001 }] }), /50000000/));
+test("findConfig reports invalid JSON", async () => { const root = await mkdtemp(join(tmpdir(), "shipcheck-config-")); try { await writeFile(join(root, "shipcheck.config.json"), "{"); await assert.rejects(findConfig(root), /shipcheck.config.json/); } finally { await rm(root, { recursive: true, force: true }); } });
+test("findConfig rejects paths outside root", async () => { const root = await mkdtemp(join(tmpdir(), "shipcheck-config-")); try { await writeFile(join(root, "shipcheck.config.json"), JSON.stringify({ versionSources: [{ file: "../package.json", path: "version" }] })); await assert.rejects(findConfig(root), /escapes project root/); } finally { await rm(root, { recursive: true, force: true }); } });
+test("initConfig creates a package config", async () => { const root = await mkdtemp(join(tmpdir(), "shipcheck-init-")); try { await writeFile(join(root, "package.json"), '{"version":"0.1.0"}'); await initConfig(root, false); const value = JSON.parse(await readFile(join(root, "shipcheck.config.json"), "utf8")); assert.equal(value.versionSources[0].file, "package.json"); } finally { await rm(root, { recursive: true, force: true }); } });
+test("initConfig selects manifest when package is absent", async () => { const root = await mkdtemp(join(tmpdir(), "shipcheck-init-")); try { await writeFile(join(root, "manifest.json"), '{"version":"0.1.0"}'); await initConfig(root, false); const value = JSON.parse(await readFile(join(root, "shipcheck.config.json"), "utf8")); assert.equal(value.versionSources[0].file, "manifest.json"); } finally { await rm(root, { recursive: true, force: true }); } });
+test("initConfig does not overwrite by default", async () => { const root = await mkdtemp(join(tmpdir(), "shipcheck-init-")); try { await writeFile(join(root, "shipcheck.config.json"), "{}\n"); await assert.rejects(initConfig(root, false), /already exists/); } finally { await rm(root, { recursive: true, force: true }); } });
+test("initConfig overwrites with force", async () => { const root = await mkdtemp(join(tmpdir(), "shipcheck-init-")); try { await writeFile(join(root, "package.json"), '{"version":"0.1.0"}'); await writeFile(join(root, "shipcheck.config.json"), "{}\n"); await initConfig(root, true); const value = JSON.parse(await readFile(join(root, "shipcheck.config.json"), "utf8")); assert.equal(value.versionSources.length, 1); } finally { await rm(root, { recursive: true, force: true }); } });

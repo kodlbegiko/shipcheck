@@ -1,0 +1,19 @@
+name: Bug report
+description: Report a reproducible Shipcheck defect
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version
