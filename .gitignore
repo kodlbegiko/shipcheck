@@ -1,0 +1,11 @@
+node_modules/
+dist/
+artifacts/
+coverage/
+*.tgz
+*.zip
+!tests/fixtures/**/*.zip
+shipcheck-report.md
+.DS_Store
+.env
+!tests/fixtures/forbidden-file-present/.env
