@@ -4,10 +4,12 @@ import { writeZip } from "./zip-writer.mjs";
 
 await rm("dist", { recursive: true, force: true });
 await rm("artifacts", { recursive: true, force: true });
-const result = spawnSync("tsc", ["-p", "tsconfig.json"], { encoding: "utf8" });
+const compiler = process.platform === "win32" ? "tsc.cmd" : "tsc";
+const result = spawnSync(compiler, ["-p", "tsconfig.json"], { encoding: "utf8" });
+if (result.error) throw result.error;
 if (result.status !== 0) {
-  process.stderr.write(result.stdout);
-  process.stderr.write(result.stderr);
+  process.stderr.write(result.stdout ?? "");
+  process.stderr.write(result.stderr ?? "");
   process.exitCode = result.status ?? 1;
 } else {
   await chmod("dist/cli.js", 0o755);
