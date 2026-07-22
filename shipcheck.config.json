@@ -1,0 +1,24 @@
+{
+  "$schema": "./schema/shipcheck.schema.json",
+  "versionSources": [
+    { "file": "package.json", "path": "version", "primary": true }
+  ],
+  "documents": {
+    "readme": "README.md",
+    "changelog": "CHANGELOG.md",
+    "changelogRequired": true
+  },
+  "artifacts": [
+    {
+      "file": "artifacts/shipcheck-v{version}.zip",
+      "versionPattern": "v?(?<version>\\d+\\.\\d+\\.\\d+)",
+      "internalVersionSources": [
+        { "file": "package.json", "path": "version" }
+      ],
+      "forbiddenEntries": [".env", ".git/", "node_modules/", ".DS_Store"]
+    }
+  ],
+  "requiredFiles": ["README.md", "LICENSE", "CHANGELOG.md"],
+  "forbiddenFiles": [".env", ".DS_Store"],
+  "warningsAsErrors": false
+}

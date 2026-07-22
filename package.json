@@ -1,0 +1,49 @@
+{
+  "name": "shipcheck",
+  "version": "0.1.0",
+  "description": "Catch version, documentation, and release artifact drift before you ship.",
+  "type": "module",
+  "bin": {
+    "shipcheck": "dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "clean": "node scripts/clean.mjs",
+    "build": "node scripts/build.mjs",
+    "lint": "node scripts/lint.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run fixtures --silent && npm run build --silent && node --test --test-concurrency=1 tests/unit/*.test.mjs tests/integration/*.test.mjs",
+    "test:coverage": "npm run fixtures --silent && npm run build --silent && node --experimental-test-coverage --test --test-concurrency=1 tests/unit/*.test.mjs tests/integration/*.test.mjs",
+    "fixtures": "node scripts/generate-fixtures.mjs",
+    "prepack": "npm run clean && npm run build && npm run lint && npm run typecheck && npm test",
+    "shipcheck": "node dist/cli.js"
+  },
+  "keywords": [
+    "release",
+    "version",
+    "ci",
+    "chrome-extension",
+    "validation"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kodlbegiko/shipcheck.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kodlbegiko/shipcheck/issues"
+  },
+  "homepage": "https://github.com/kodlbegiko/shipcheck#readme"
+}

@@ -3,9 +3,8 @@ dist/
 artifacts/
 coverage/
 *.tgz
-*.zip
-!tests/fixtures/**/*.zip
 shipcheck-report.md
+tests/fixtures/*
+!tests/fixtures/README.md
 .DS_Store
 .env
-!tests/fixtures/forbidden-file-present/.env
