@@ -24,8 +24,8 @@
     "build": "node scripts/build.mjs",
     "lint": "node scripts/lint.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run fixtures --silent && npm run build --silent && node --test --test-concurrency=1 tests/unit/*.test.mjs tests/integration/*.test.mjs",
-    "test:coverage": "npm run fixtures --silent && npm run build --silent && node --experimental-test-coverage --test --test-concurrency=1 tests/unit/*.test.mjs tests/integration/*.test.mjs",
+    "test": "npm run fixtures --silent && npm run build --silent && node --test --test-concurrency=1 tests/unit/utils.test.mjs tests/unit/config.test.mjs tests/unit/documents.test.mjs tests/unit/zip.test.mjs tests/integration/engine.test.mjs tests/integration/reporters-cli.test.mjs",
+    "test:coverage": "npm run fixtures --silent && npm run build --silent && node --experimental-test-coverage --test --test-concurrency=1 tests/unit/utils.test.mjs tests/unit/config.test.mjs tests/unit/documents.test.mjs tests/unit/zip.test.mjs tests/integration/engine.test.mjs tests/integration/reporters-cli.test.mjs",
     "fixtures": "node scripts/generate-fixtures.mjs",
     "prepack": "npm run clean && npm run build && npm run lint && npm run typecheck && npm test",
     "shipcheck": "node dist/cli.js"
