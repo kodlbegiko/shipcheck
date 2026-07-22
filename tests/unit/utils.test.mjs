@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { compareVersions, getJsonPath, normalizeVersion, resolveInside, slash, assertSafeRegex } from "../../dist/utils.js";
+
+test("normalizes a semantic version", () => assert.equal(normalizeVersion("1.2.3"), "1.2.3"));
+test("normalizes a v-prefixed semantic version", () => assert.equal(normalizeVersion("v1.2.3"), "1.2.3"));
+test("accepts prerelease and build metadata", () => assert.equal(normalizeVersion("1.2.3-beta.1+build.7"), "1.2.3-beta.1+build.7"));
+test("rejects leading zeroes", () => assert.equal(normalizeVersion("01.2.3"), undefined));
+test("rejects incomplete versions", () => assert.equal(normalizeVersion("1.2"), undefined));
+test("compares major versions", () => assert.ok(compareVersions("2.0.0", "1.9.9") > 0));
+test("compares prerelease below release", () => assert.ok(compareVersions("1.0.0-beta.1", "1.0.0") < 0));
+test("reads a nested JSON path", () => assert.equal(getJsonPath({ a: { b: "x" } }, "a.b"), "x"));
+test("returns undefined for a missing JSON path", () => assert.equal(getJsonPath({ a: 1 }, "a.b"), undefined));
+test("normalizes Windows separators", () => assert.equal(slash("a\\b\\c"), "a/b/c"));
+test("rejects POSIX absolute paths", async () => { const root = await mkdtemp(join(tmpdir(), "shipcheck-utils-")); try { assert.throws(() => resolveInside(root, "/tmp/out"), /absolute paths/); } finally { await rm(root, { recursive: true, force: true }); } });
+test("rejects Windows drive paths on all platforms", async () => { const root = await mkdtemp(join(tmpdir(), "shipcheck-utils-")); try { assert.throws(() => resolveInside(root, "C:\\temp\\out"), /absolute paths/); } finally { await rm(root, { recursive: true, force: true }); } });
+test("rejects parent traversal", async () => { const root = await mkdtemp(join(tmpdir(), "shipcheck-utils-")); try { assert.throws(() => resolveInside(root, "../out"), /escapes project root/); } finally { await rm(root, { recursive: true, force: true }); } });
+test("accepts a safe relative path", async () => { const root = await mkdtemp(join(tmpdir(), "shipcheck-utils-")); try { assert.equal(resolveInside(root, "a/b"), join(root, "a/b")); } finally { await rm(root, { recursive: true, force: true }); } });
+test("rejects unsafe regular expression backreferences", () => assert.throws(() => assertSafeRegex("(a)\\1"), /unsafe/));
+test("rejects excessively long regular expressions", () => assert.throws(() => assertSafeRegex("a".repeat(201)), /200/));
