@@ -1,0 +1,7 @@
+{
+  "versionSources": [{ "file": "package.json", "path": "version", "primary": true }],
+  "documents": { "readme": "README.md", "changelog": "CHANGELOG.md" },
+  "artifacts": [],
+  "requiredFiles": ["README.md", "CHANGELOG.md"],
+  "forbiddenFiles": [".env"]
+}

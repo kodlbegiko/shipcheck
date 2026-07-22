@@ -1,0 +1,7 @@
+{
+  "versionSources": [{ "file": "manifest.json", "path": "version", "primary": true }],
+  "documents": { "readme": "README.md", "changelog": "CHANGELOG.md" },
+  "artifacts": [],
+  "requiredFiles": ["README.md", "CHANGELOG.md", "manifest.json"],
+  "forbiddenFiles": [".env", ".DS_Store"]
+}
